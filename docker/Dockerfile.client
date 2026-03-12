@@ -1,0 +1,36 @@
+# ─── Stage 1: Base ───────────────────────────────────────────────
+FROM node:20-alpine AS base
+WORKDIR /home/node/app
+RUN apk add --no-cache libc6-compat
+
+# ─── Stage 2: Dependencies ───────────────────────────────────────
+FROM base AS deps
+COPY apps/client/package*.json ./
+RUN npm ci && npm cache clean --force
+
+# ─── Stage 3: Build ──────────────────────────────────────────────
+FROM base AS build
+COPY --from=deps /home/node/app/node_modules ./node_modules
+COPY apps/client ./
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+# ─── Stage 4: Production ─────────────────────────────────────────
+FROM node:20-alpine AS production
+WORKDIR /home/node/app
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN apk add --no-cache libc6-compat
+RUN addgroup -g 1001 -S nodejs && adduser -S nextuser -u 1001
+
+COPY --from=build --chown=nextuser:nodejs /home/node/app/.next/standalone ./
+COPY --from=build --chown=nextuser:nodejs /home/node/app/.next/static     ./.next/static
+
+USER nextuser
+EXPOSE 3000
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+CMD ["node", "server.js"]

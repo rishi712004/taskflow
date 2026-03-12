@@ -1,0 +1,32 @@
+# ─── Stage 1: Base ───────────────────────────────────────────────
+FROM node:20-alpine AS base
+WORKDIR /home/node/app
+RUN apk add --no-cache libc6-compat python3 make g++ vips-dev
+
+# ─── Stage 2: Dependencies ───────────────────────────────────────
+FROM base AS deps
+WORKDIR /home/node/app
+COPY apps/server/package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# ─── Stage 3: Production ─────────────────────────────────────────
+FROM base AS production
+WORKDIR /home/node/app
+
+ENV NODE_ENV=production
+
+RUN addgroup -g 1001 -S nodejs && adduser -S nodeuser -u 1001
+
+COPY --from=deps --chown=nodeuser:nodejs /home/node/app/node_modules ./node_modules
+COPY --chown=nodeuser:nodejs apps/server/src ./src
+COPY --chown=nodeuser:nodejs apps/server/package*.json ./
+
+RUN mkdir -p uploads/processed uploads/reports && chown -R nodeuser:nodejs uploads
+
+USER nodeuser
+EXPOSE 5000
+
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+  CMD wget -qO- http://localhost:5000/health || exit 1
+
+CMD ["node", "src/app.js"]
