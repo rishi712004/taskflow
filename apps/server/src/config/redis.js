@@ -6,7 +6,7 @@ const redisClient = createClient({
   socket: {
     host: env.REDIS_HOST,
     port: env.REDIS_PORT,
-    tls: {}, // ✅ ADD THIS (VERY IMPORTANT)
+    tls: {}, 
     reconnectStrategy: (retries) => {
       if (retries > 10) {
   console.error("❌ Redis max reconnection attempts reached");
