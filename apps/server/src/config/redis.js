@@ -9,9 +9,9 @@ const redisClient = createClient({
     tls: {}, // ✅ ADD THIS (VERY IMPORTANT)
     reconnectStrategy: (retries) => {
       if (retries > 10) {
-        console.error("❌ Redis max reconnection attempts reached");
-        process.exit(1);
-      }
+  console.error("❌ Redis max reconnection attempts reached");
+  return new Error("Retry attempts exhausted"); 
+}
       return Math.min(retries * 100, 3000);
     },
   },
