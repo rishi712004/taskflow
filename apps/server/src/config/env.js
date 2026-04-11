@@ -18,12 +18,8 @@ export const env = {
   PORT: optional("PORT", 5000),
   CLIENT_URL: optional("CLIENT_URL", "http://localhost:3000"),
 
-  // PostgreSQL
-  DB_HOST: optional("DB_HOST", "localhost"),
-  DB_PORT: optional("DB_PORT", 5432),
-  DB_USER: required("DB_USER"),
-  DB_PASSWORD: optional("DB_PASSWORD", ""),
-  DB_NAME: required("DB_NAME"),
+  // ✅ PostgreSQL (NEW CLEAN WAY)
+  DATABASE_URL: required("DATABASE_URL"),
 
   // Redis
   REDIS_HOST: optional("REDIS_HOST", "localhost"),
@@ -35,6 +31,6 @@ export const env = {
   JWT_EXPIRES_IN: optional("JWT_EXPIRES_IN", "7d"),
 
   // Rate Limiting
-  RATE_LIMIT_WINDOW_MS: optional("RATE_LIMIT_WINDOW_MS", 15 * 60 * 1000), // 15 mins
+  RATE_LIMIT_WINDOW_MS: optional("RATE_LIMIT_WINDOW_MS", 15 * 60 * 1000),
   RATE_LIMIT_MAX: optional("RATE_LIMIT_MAX", 100),
 };
