@@ -31,9 +31,9 @@ const connectRedis = async () => {
     await redisPublisher.connect();
     console.log("✅ Redis connected successfully");
   } catch (err) {
-    console.error("❌ Redis connection failed:", err.message);
-    process.exit(1);
-  }
+  console.error("❌ Redis connection failed:", err.message);
+  console.log("⚠️ Continuing without Redis...");
+ }
 };
 
 // Graceful shutdown
