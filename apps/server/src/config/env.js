@@ -4,8 +4,7 @@ dotenv.config();
 const required = (key) => {
   const value = process.env[key];
   if (!value) {
-    console.error(`❌ Missing required environment variable: ${key}`);
-    process.exit(1);
+    throw new Error(`❌ Missing required environment variable: ${key}`);
   }
   return value;
 };
@@ -18,7 +17,7 @@ export const env = {
   PORT: optional("PORT", 5000),
   CLIENT_URL: optional("CLIENT_URL", "http://localhost:3000"),
 
-  // ✅ PostgreSQL (NEW CLEAN WAY)
+  // PostgreSQL
   DATABASE_URL: required("DATABASE_URL"),
 
   // Redis
